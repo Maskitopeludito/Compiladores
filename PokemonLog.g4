@@ -1,6 +1,6 @@
 grammar PokemonLog;
 
-// ANALISIS SINTACTICO. Un token representa una linea completa.
+// ANALISIS SINTACTICO. Un token representa una palabra.
 gameLog: setupBlock turnBlock+ winnerLine EOF;
 setupBlock: SETUP_LINE setupLine*;
 setupLine: coinChoice | coinWinner | turnOrder | openingHand | mulliganLine
@@ -11,7 +11,6 @@ action: drawLine | drawPlayLine | playLine | attachLine | evolveLine | attackLin
       | activeLine | retreatLine | shuffleLine | discardLine | moveLine
       | handLine | damageLine | healingLine | preventionLine | timeoutLine
       | chosenAttackLine | damageCounterLine | detail;
-coinChoice: COIN_CHOICE_LINE;
 coinWinner: COIN_WIN_LINE;
 turnOrder: TURN_ORDER_LINE;
 openingHand: OPENING_HAND_LINE;
@@ -50,13 +49,13 @@ winnerLine: WINNER_LINE;
 // participan en los tokens de línea del formato de los registros.
 // Los nombres de ataques y habilidades NO son cartas y siguen libres.
 // Para añadir una carta es necesario cambiar el fragmento y regenerar ANTLR.
-fragment N: '\r'? '\n' | '\r' | EOF;
+N: '\r'? '\n' | '\r' | EOF;
 fragment SPACE: [ \t]+;
 fragment OPT: [ \t]*;
-fragment P: [a-zA-Z0-9_\u00C0-\u017F-]+; // Palabra
-fragment POSS: P ('\'' | '’') 's'; // Posesivo
-fragment TEXT: ~[\r\n]+?;
-fragment DIGITS: [0-9]+;
+P: [a-zA-Z0-9_\u00C0-\u017F-]+; // Palabra
+POSS: P ('\'' | '’') 's'; // Posesivo
+fragment TEXT: P+;
+DIGITS: [0-9]+;
 fragment DASH: '-' SPACE;
 fragment BUL: OPT '•' SPACE;
 PALABRA: P | POSS;
@@ -68,7 +67,7 @@ fragment CARD_NAME: POKEMON_NAME | TRAINER_NAME | ENERGY_NAME;
 
 SETUP_LINE: 'Setup' N;
 TURN_LINE: POSS ' Turn' N;
-COIN_CHOICE_LINE: P ' chose ' ('heads'|'tails') ' for the opening coin flip.' N;
+coinChoice: P ' chose ' ('heads'|'tails') ' for the opening coin flip.' N;
 COIN_WIN_LINE: P ' won the coin toss.' N;
 TURN_ORDER_LINE: P ' decided to go ' ('first'|'second') '.' N;
 OPENING_HAND_LINE: P ' drew ' DIGITS ' cards for the opening hand.' N;
@@ -121,4 +120,3 @@ BULLET_LINE: BUL (CARD_NAME (', ' CARD_NAME)* | TEXT ' damage') N;
 WINNER_LINE: ('All Prize cards taken.' | 'Opponent conceded.'
     | 'Opponent was inactive for too long.' | 'You conceded.') SPACE P ' wins.' N;
 EMPTY_LINE: OPT ('\r'? '\n' | '\r') -> skip;
-INVALID_LINE: ~[\r\n]+ N;
