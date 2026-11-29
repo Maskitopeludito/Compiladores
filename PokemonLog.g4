@@ -15,11 +15,11 @@ detail: detailDrawnLine | detailDamageLine | bulletLine;
 
 // ANALISIS LEXICO: las denominaciones se enumeran DENTRO de esta gramática.
 N: '\r'? '\n' | '\r' | EOF;
-fragment SPACE: [ \t]+;
+SPACE: [ \t]+;
 fragment OPT: [ \t]*;
-P: [a-zA-Z0-9_\u00C0-\u017F-]+; // Palabra
+P: [a-zA-Z_\u00C0-\u017F-]+; // Palabra
 POSS: P ('\'' | '’') 's'; // Posesivo
-fragment TEXT: P+;
+TEXT: P+;
 DIGITS: [0-9]+;
 DASH: '-' SPACE;
 BUL: OPT '•' SPACE;
@@ -76,7 +76,9 @@ healingLine: DASH POSS ' ' P+ ' healed ' DIGITS ' damage.' N;
 preventionLine: DASH 'Damage to ' P+ ' was prevented.' N;
 detailDamageLine: DASH 'Damage breakdown:' N;
 // Viñetas: lista de cartas conocidas o desglose de daño numérico.
-bulletLine: BUL (P+ (', ' P+)* | TEXT ' damage') N;
+bulletLine: BUL ((P ' '?)+ (', ' (P ' '?)+)* | TEXT ' damage') N; // (P ' '?)+ significa varias palabras
+                                                                  // separadas por un espacio (o no), si el lexer ignorase
+                                                                  // espacios, seria solo P+
 winnerLine: ('All Prize cards taken.' | 'Opponent conceded.'
     | 'Opponent was inactive for too long.' | 'You conceded.') SPACE P ' wins.' N;
 EMPTY_LINE: OPT ('\r'? '\n' | '\r') -> skip;
