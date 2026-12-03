@@ -16,14 +16,15 @@ detail: detailDrawnLine | detailDamageLine | bulletLine;
 // ANALISIS LEXICO: las denominaciones se enumeran DENTRO de esta gramática.
 IGNORAR: [ \t.]+ -> skip; // Ignorar los caracteres que no tengan relevancia sintactica
                           // (como el punto, que no aporta ninguna informacion), simplificando la gramatica
-N: '\r'? '\n' | '\r' | EOF;
+N: '\r'? '\n' | '\r';
 P: [a-zA-Z_\u00C0-\u017F]+; // Palabra
 POSS: P ('\'' | '’') 's'; // Posesivo
-TEXT: P+;
+text: (P | DASH)+; // El texto también puede tener guiones, que es un token por separado, lo más sencillo es que texto
+                   // sea una regla del parser (referencia: https://stackoverflow.com/questions/41421644/antlr4-how-to-build-a-grammar-allowed-keywords-as-identifier)
 DIGITS: [0-9]+;
 DASH: '-';
 BUL: '•';
-PALABRA: P | POSS;
+palabra: P | POSS | DASH; // Palabra (con, o sin posesivo) debe ser una regla del parser, un lexema no puede representar varios tokens a la vez
 
 SETUP_LINE: 'Setup' N;
 turnLine: POSS 'Turn' N;
@@ -38,26 +39,26 @@ mulliganExtraDrawLine: P 'drew' DIGITS 'more' ('card'|'cards')
     'because' P 'took' 'at' 'least' DIGITS 'mulligan' 's'? N;
 
 // ATTACK_LINE antes de ABILITY_LINE: daño explícito = ataque.
-attackLine: POSS P+ 'used' TEXT 'on' POSS P+ 'for' DIGITS 'damage'
+attackLine: POSS P+ 'used' text 'on' POSS P+ 'for' DIGITS 'damage'
     (POSS P+ 'took'
-      (DIGITS 'more' 'damage' 'because' 'of' TEXT 'Weakness'
-      | '-'? DIGITS 'less' 'damage' 'because' 'of' TEXT 'Resistance'))? N;
-abilityLine: POSS P+ 'used' TEXT N;
+      (DIGITS 'more' 'damage' 'because' 'of' text 'Weakness'
+      | DASH? DIGITS 'less' 'damage' 'because' 'of' text 'Resistance'))? N;
+abilityLine: POSS P+ 'used' text N;
 knockoutLine: POSS P+ 'was' 'Knocked' 'Out!' N;
 prizeLine: P 'took' ('a' 'Prize' 'card' | DIGITS 'Prize' 'cards') N;
 endTurnLine: P 'ended' 'their' 'turn' N;
 timeoutLine: P 'didn\'t' 'take' 'an' 'action' 'in' 'time' N;
-chosenAttackLine: DASH P 'chose' TEXT N;
+chosenAttackLine: DASH P 'chose' text N;
 
 playLine: P 'played' (
-      P+ ('to' 'the' 'Bench' | 'to' 'the' 'Active' 'Spot')
-    | P+ 'to' 'the' 'Stadium' 'spot'
-    | P+
+      palabra+ ('to' 'the' 'Bench' | 'to' 'the' 'Active' 'Spot')
+    | palabra+ 'to' 'the' 'Stadium' 'spot'
+    | palabra+
     ) N;
 // Accion compuesta que en un solo evento roba una carta y la coloca en banca.
 // Debe preceder a DRAW_LINE: el nombre entero podria confundirse con P+.
-drawPlayLine: DASH? P 'drew' P+ 'and' 'played' 'it' 'to' 'the' 'Bench' N;
-drawLine: DASH? P 'drew' ('a' 'card' | DIGITS 'cards' 'and' 'played' 'them' 'to' 'the' 'Bench' | DIGITS 'cards' | P+) N;
+drawPlayLine: DASH? P 'drew' palabra+ 'and' 'played' 'it' 'to' 'the' 'Bench' N;
+drawLine: DASH? P 'drew' ('a' 'card' | DIGITS 'cards' 'and' 'played' 'them' 'to' 'the' 'Bench' | DIGITS 'cards' | (palabra+)) N;
 attachLine: DASH? P 'attached' P+ 'to' P+ ('on' 'the' 'Bench' | 'in' 'the' 'Active' 'Spot') N;
 evolveLine: DASH? P 'evolved' P+ 'to' P+ ('on' 'the' 'Bench' | 'in' 'the' 'Active' 'Spot') N;
 switchLine: DASH POSS P+ 'was' 'switched' 'with' POSS P+ 'to' 'become' 'the' 'Active' 'Pok\u00E9mon' N;
@@ -76,6 +77,6 @@ healingLine: DASH POSS P+ 'healed' DIGITS 'damage' N;
 preventionLine: DASH 'Damage' 'to' P+ 'was' 'prevented' N;
 detailDamageLine: DASH 'Damage' 'breakdown:' N;
 // Viñetas: lista de cartas conocidas o desglose de daño numérico.
-bulletLine: BUL ((','? (P+))* | TEXT 'damage') N; // (','? (P+))* es una lista de palabras separadas por coma
+bulletLine: BUL ((','? (palabra+))* | text 'damage') N; // (','? (palabra+))* es una lista de palabras separadas por coma
 winnerLine: ('All' 'Prize' 'cards' 'taken' | 'Opponent' 'conceded'
-    | 'Opponent' 'was' 'inactive' 'for' 'too' 'long' | 'You' 'conceded') P 'wins' N;
+    | 'Opponent' 'was' 'inactive' 'for' 'too' 'long' | 'You' 'conceded') P 'wins';
