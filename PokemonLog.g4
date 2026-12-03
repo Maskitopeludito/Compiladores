@@ -2,10 +2,10 @@ grammar PokemonLog;
 
 // ANALISIS SINTACTICO. Un token representa una palabra.
 gameLog: setupBlock turnBlock+ winnerLine EOF;
-setupBlock: SETUP_LINE setupLine*;
+setupBlock: SETUP_LINE setupLine* N;
 setupLine: coinChoice | coinWinner | turnOrder | openingHand | mulliganLine
          | mulliganRevealLine | mulliganExtraDrawLine | drawLine | detail | playLine;
-turnBlock: TURN_LINE action*;
+turnBlock: turnLine action* N?; // Puede no haber nueva línea si es fin de partida
 action: drawLine | drawPlayLine | playLine | attachLine | evolveLine | attackLine
       | abilityLine | knockoutLine | prizeLine | endTurnLine | switchLine
       | activeLine | retreatLine | shuffleLine | discardLine | moveLine
@@ -17,7 +17,7 @@ detail: detailDrawnLine | detailDamageLine | bulletLine;
 IGNORAR: [ \t.]+ -> skip; // Ignorar los caracteres que no tengan relevancia sintactica
                           // (como el punto, que no aporta ninguna informacion), simplificando la gramatica
 N: '\r'? '\n' | '\r' | EOF;
-P: [a-zA-Z_\u00C0-\u017F-]+; // Palabra
+P: [a-zA-Z_\u00C0-\u017F]+; // Palabra
 POSS: P ('\'' | '’') 's'; // Posesivo
 TEXT: P+;
 DIGITS: [0-9]+;
@@ -26,7 +26,7 @@ BUL: '•';
 PALABRA: P | POSS;
 
 SETUP_LINE: 'Setup' N;
-TURN_LINE: POSS 'Turn' N;
+turnLine: POSS 'Turn' N;
 coinChoice: P 'chose' ('heads'|'tails') 'for' 'the' 'opening' 'coin' 'flip' N;
 coinWinner: P 'won' 'the' 'coin' 'toss' N;
 turnOrder: P 'decided' 'to' 'go' ('first'|'second') N;
@@ -76,7 +76,6 @@ healingLine: DASH POSS P+ 'healed' DIGITS 'damage' N;
 preventionLine: DASH 'Damage' 'to' P+ 'was' 'prevented' N;
 detailDamageLine: DASH 'Damage' 'breakdown:' N;
 // Viñetas: lista de cartas conocidas o desglose de daño numérico.
-bulletLine: BUL (P+ (',' (P+)*) | TEXT 'damage') N;
+bulletLine: BUL ((','? (P+))* | TEXT 'damage') N; // (','? (P+))* es una lista de palabras separadas por coma
 winnerLine: ('All' 'Prize' 'cards' 'taken' | 'Opponent' 'conceded'
     | 'Opponent' 'was' 'inactive' 'for' 'too' 'long' | 'You' 'conceded') P 'wins' N;
-EMPTY_LINE: ('\r'? '\n' | '\r') -> skip;
