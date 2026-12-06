@@ -1,3 +1,5 @@
+package traductorTexto;
+
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTreeWalker;
 import org.antlr.v4.runtime.CharStreams;
@@ -8,6 +10,11 @@ public class TraductorTexto {
         /* Referencias:
            - https://tomassetti.me/listeners-and-visitors/
            - https://www.antlr.org/api/Java/org/antlr/v4/runtime/CharStreams.html
+
+           - https://www.w3schools.com/java/java_packages.asp
+           - https://codingtechroom.com/question/-implement-abstract-class-another-package-java
+           - https://codingtechroom.com/question/-java-system-default-package
+             - No se puede utilizar una clase del paquete por defecto en otro paquete, en este caso, la clase Plantillas
         */
         try {
             CharStream log_stream = CharStreams.fromFileName("DrCompiler_Log_1.txt");

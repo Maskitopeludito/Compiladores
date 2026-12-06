@@ -1,3 +1,8 @@
+package traductorTexto;
+
+import java.util.ArrayList;
+import java.util.*;
+
 public class TraductorListener extends PokemonLogBaseListener implements PokemonLogListener {
     /* Referencias:
        - https://www.w3schools.com/java/java_constructors.asp
@@ -10,6 +15,7 @@ public class TraductorListener extends PokemonLogBaseListener implements Pokemon
 
     @Override
     public void enterGameLog(PokemonLogParser.GameLogContext ctx) {
-        gen_texto.ensamblar(GeneradorTexto.Sentencia.INICIO_PARTIDA);
+        // Referencia: https://www.geeksforgeeks.org/java/initialize-an-arraylist-in-java/
+        gen_texto.ensamblar(GeneradorTexto.Sentencia.INICIO_PARTIDA, new ArrayList<String>(Arrays.asList("l","r")));
     }
 }
