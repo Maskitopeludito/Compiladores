@@ -1,0 +1,21 @@
+package traductorTexto;
+
+import java.util.ArrayList;
+
+public class Accion {
+    public enum Tipo {
+        INICIO_PARTIDA,
+        COIN_CHOICE,
+        COIN_WINNER,
+        TURN_ORDER
+    }
+
+    private Tipo tipo;
+    private ArrayList<String> adjetivos;
+
+    public Accion(Tipo tipo, ArrayList<String> adjetivos) {
+        this.tipo = tipo;
+        this.adjetivos = adjetivos; // Decimos que una acción tiene adjetivos que especifican su contexto
+                                    // por ejemplo, para INICIO_PARTIDA serán los nombres de los jugadores
+    }
+}

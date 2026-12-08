@@ -1,16 +1,27 @@
 package traductorTexto;
 
-import java.util.ArrayList;
 import java.util.*;
 
 public class TraductorListener extends PokemonLogBaseListener implements PokemonLogListener {
     /* Referencias:
        - https://www.w3schools.com/java/java_constructors.asp
+       - https://www.w3schools.com/java/java_queue.asp
+       - https://www.w3schools.com/java/java_arraydeque.asp
+
+       Diseño:
+       Utilizamos una cola, cada plantilla registra una lista de acciones que se pueden
+       fusionar con esa misma, en ese caso, la plantilla se encarga de generar el texto para todas esas acciones.
+       Entre acción y acción, una clase Nexo decide cómo juntar las frases, ya sea con una coma u otro elemento sintáctico
+
+       La ventaja de usar una cola, es que no es necesario añadir lógica en el Listener para omitir el procesamiento de acciones
+       que hayan sido fusionadas, sino que simplemente, se retiran de la cola al mismo tiempo.
     */
     private GeneradorTexto gen_texto;
+    private ArrayDeque<Accion> acciones_por_procesar; // Almacena las acciones cuyo texto aún no ha sido generado
 
     public TraductorListener(GeneradorTexto gen_texto) {
         this.gen_texto = gen_texto;
+        this.acciones_por_procesar = new ArrayDeque<>();
     }
 
     @Override
@@ -19,10 +30,33 @@ public class TraductorListener extends PokemonLogBaseListener implements Pokemon
         int INDICE_DRAW_CARD_1 = 4; // Nombre de jugador 1
         int INDICE_DRAW_CARD_2 = 6; // Nombre de jugador 2
 
-        String nombre_jugador_1 = ctx.getChild(INDICE_DRAW_CARD_1).getChild(0).getChild(0).getText(); // El nombre del jugador es la primera palabra de la regla openingHand
+        // El nombre del jugador es la primera palabra de la regla openingHand
+        String nombre_jugador_1 = ctx.getChild(INDICE_DRAW_CARD_1).getChild(0).getChild(0).getText();
         String nombre_jugador_2 = ctx.getChild(INDICE_DRAW_CARD_2).getChild(0).getChild(0).getText();
 
-        gen_texto.ensamblar(GeneradorTexto.Sentencia.INICIO_PARTIDA,
-         new ArrayList<String>(Arrays.asList(nombre_jugador_1, nombre_jugador_2)));
+        acciones_por_procesar.add(new Accion(Accion.Tipo.INICIO_PARTIDA,
+         new ArrayList<>(Arrays.asList(nombre_jugador_1, nombre_jugador_2))));
+    }
+
+    @Override
+    public void enterCoinChoice(PokemonLogParser.CoinChoiceContext ctx) {
+        String nombre_jugador = ctx.getChild(0).getText();
+        String cara_moneda = ctx.getChild(2).getText();
+        acciones_por_procesar.add(new Accion(Accion.Tipo.COIN_CHOICE,
+         new ArrayList<>(Arrays.asList(nombre_jugador, cara_moneda))));
+    }
+
+    @Override
+    public void enterCoinWinner(PokemonLogParser.CoinWinnerContext ctx) {
+        String nombre_jugador = ctx.getChild(0).getText();
+        acciones_por_procesar.add(new Accion(Accion.Tipo.COIN_WINNER,
+            new ArrayList<>(Arrays.asList(nombre_jugador))));
+    }
+
+    @Override
+    public void enterTurnOrder(PokemonLogParser.TurnOrderContext ctx) {
+        String orden = ctx.getChild(4).getText(); // Ya sabemos el nombre del jugador en la regla "coinWinner"
+        acciones_por_procesar.add(new Accion(Accion.Tipo.TURN_ORDER,
+            new ArrayList<>(Arrays.asList(orden))));
     }
 }
