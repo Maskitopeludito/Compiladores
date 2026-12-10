@@ -1,5 +1,6 @@
 package traductorTexto;
 
+import java.util.ArrayDeque;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTreeWalker;
 import org.antlr.v4.runtime.CharStreams;
@@ -23,9 +24,11 @@ public class TraductorTexto {
             PokemonLogParser parser = new PokemonLogParser(token_stream);
 
             GeneradorTexto gen_texto = new GeneradorTexto();
-            PokemonLogListener listener = new TraductorListener(gen_texto);
+            TraductorListener listener = new TraductorListener(gen_texto);
             ParseTreeWalker.DEFAULT.walk(listener, parser.gameLog());
 
+            ArrayDeque<Accion> lista_acciones = listener.get_lista_acciones();
+            gen_texto.generar_texto(lista_acciones);
             System.out.println(gen_texto.get_texto());
         } catch (Exception e) {e.printStackTrace();}
     }

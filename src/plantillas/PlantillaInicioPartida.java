@@ -5,12 +5,17 @@ import traductorTexto.Plantilla;
 import traductorTexto.Accion;
 
 public class PlantillaInicioPartida extends Plantilla {
-    static {
+    public PlantillaInicioPartida() {
         lista_fusiones = new ArrayList<>();
         lista_fusiones.add(new ArrayList<>());
         lista_fusiones.get(0).add(Accion.Tipo.COIN_CHOICE);
         lista_fusiones.get(0).add(Accion.Tipo.COIN_WINNER);
         lista_fusiones.get(0).add(Accion.Tipo.TURN_ORDER);
+    }
+
+    @Override
+    public ArrayList<ArrayList<Accion.Tipo>> getListaFusiones() {
+        return lista_fusiones;
     }
 
     @Override

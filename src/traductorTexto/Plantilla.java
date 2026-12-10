@@ -5,11 +5,10 @@ import java.util.ArrayList;
 public abstract class Plantilla {
     /* Referencias:
        - https://www.geeksforgeeks.org/java/abstract-classes-in-java/
+       - https://codingtechroom.com/question/java-unique-static-fields-abstract-class
     */
-    protected static ArrayList<ArrayList<Accion.Tipo>> lista_fusiones;
-    public ArrayList<ArrayList<Accion.Tipo>> getListaFusiones() {
-        return lista_fusiones;
-    }
+    protected ArrayList<ArrayList<Accion.Tipo>> lista_fusiones;
+    public abstract ArrayList<ArrayList<Accion.Tipo>> getListaFusiones();
 
     // Ambos métodos son opcionales
     // Referencia: https://codingtechroom.com/question/optional-methods-in-abstract-class

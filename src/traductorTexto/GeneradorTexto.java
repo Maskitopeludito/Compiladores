@@ -9,17 +9,17 @@ public class GeneradorTexto {
        - https://codingtechroom.com/question/how-to-use-enums-as-method-parameters-in-java-a-complete-guide
        - https://codingtechroom.com/question/how-to-create-and-access-static-dictionary-in-java
        - https://stackoverflow.com/questions/27380608/import-java-files-from-another-folders
+       - https://www.beyondjava.net/should-you-avoid-or-embrace-static
+         - "plantillas" ya no es una variable estática, porque es más complejo y menos flexible
     */
     private ArrayList<String> texto_generado; // Guardamos cada sentencia como un elemento en un Array
-    private static final HashMap<Accion.Tipo, Plantilla> plantillas; // Decide qué plantilla utilizar según la sentencia
-
-    static {
-        plantillas = new HashMap<>();
-        plantillas.put(Accion.Tipo.INICIO_PARTIDA, new PlantillaInicioPartida());
-    }
+    private HashMap<Accion.Tipo, Plantilla> plantillas; // Decide qué plantilla utilizar según la sentencia
 
     public GeneradorTexto() {
         texto_generado = new ArrayList<>();
+
+        plantillas = new HashMap<>();
+        plantillas.put(Accion.Tipo.INICIO_PARTIDA, new PlantillaInicioPartida());
     }
 
     private boolean fusion_en_cola(ArrayDeque<Accion> acciones, ArrayList<Accion.Tipo> fusion) {
@@ -63,6 +63,7 @@ public class GeneradorTexto {
                 Accion a_procesar = acciones.remove();
 
                 Plantilla p = plantillas.get(a_procesar.getTipo());
+                if (p == null) {continue;}
 
                 // La lógica para comprobar si hay que hacer fusión usa una búsqueda lineal,
                 // por lo tanto, la lista debe estar ordenada de mayor a menor longitud. Al definirse

@@ -24,6 +24,10 @@ public class TraductorListener extends PokemonLogBaseListener implements Pokemon
         this.acciones_por_procesar = new ArrayDeque<>();
     }
 
+    public ArrayDeque<Accion> get_lista_acciones() {
+        return acciones_por_procesar;
+    }
+
     @Override
     public void enterSetupBlock(PokemonLogParser.SetupBlockContext ctx) {
         // Referencia: https://www.geeksforgeeks.org/java/initialize-an-arraylist-in-java/
