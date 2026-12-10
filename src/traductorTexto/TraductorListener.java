@@ -28,6 +28,10 @@ public class TraductorListener extends PokemonLogBaseListener implements Pokemon
         return acciones_por_procesar;
     }
 
+    private void crear_accion(Accion.Tipo tipo, ArrayList<String> adjetivos) {
+        acciones_por_procesar.add(new Accion(tipo, adjetivos));
+    }
+
     @Override
     public void enterSetupBlock(PokemonLogParser.SetupBlockContext ctx) {
         // Referencia: https://www.geeksforgeeks.org/java/initialize-an-arraylist-in-java/
@@ -38,29 +42,29 @@ public class TraductorListener extends PokemonLogBaseListener implements Pokemon
         String nombre_jugador_1 = ctx.getChild(INDICE_DRAW_CARD_1).getChild(0).getChild(0).getText();
         String nombre_jugador_2 = ctx.getChild(INDICE_DRAW_CARD_2).getChild(0).getChild(0).getText();
 
-        acciones_por_procesar.add(new Accion(Accion.Tipo.INICIO_PARTIDA,
-         new ArrayList<>(Arrays.asList(nombre_jugador_1, nombre_jugador_2))));
+        crear_accion(Accion.Tipo.INICIO_PARTIDA,
+         new ArrayList<>(Arrays.asList(nombre_jugador_1, nombre_jugador_2)));
     }
 
     @Override
     public void enterCoinChoice(PokemonLogParser.CoinChoiceContext ctx) {
         String nombre_jugador = ctx.getChild(0).getText();
         String cara_moneda = ctx.getChild(2).getText();
-        acciones_por_procesar.add(new Accion(Accion.Tipo.COIN_CHOICE,
-         new ArrayList<>(Arrays.asList(nombre_jugador, cara_moneda))));
+        crear_accion(Accion.Tipo.COIN_CHOICE,
+         new ArrayList<>(Arrays.asList(nombre_jugador, cara_moneda)));
     }
 
     @Override
     public void enterCoinWinner(PokemonLogParser.CoinWinnerContext ctx) {
         String nombre_jugador = ctx.getChild(0).getText();
-        acciones_por_procesar.add(new Accion(Accion.Tipo.COIN_WINNER,
-            new ArrayList<>(Arrays.asList(nombre_jugador))));
+        crear_accion(Accion.Tipo.COIN_WINNER,
+            new ArrayList<>(Arrays.asList(nombre_jugador)));
     }
 
     @Override
     public void enterTurnOrder(PokemonLogParser.TurnOrderContext ctx) {
         String orden = ctx.getChild(4).getText(); // Ya sabemos el nombre del jugador en la regla "coinWinner"
-        acciones_por_procesar.add(new Accion(Accion.Tipo.TURN_ORDER,
-            new ArrayList<>(Arrays.asList(orden))));
+        crear_accion(Accion.Tipo.TURN_ORDER,
+            new ArrayList<>(Arrays.asList(orden)));
     }
 }
