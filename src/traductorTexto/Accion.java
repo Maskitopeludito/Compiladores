@@ -3,6 +3,9 @@ package traductorTexto;
 import java.util.ArrayList;
 
 public class Accion {
+    /* Referencias:
+       - https://www.w3schools.com/java/java_enums.asp
+    */
     public enum Tipo {
         INICIO_PARTIDA,
         COIN_CHOICE,
@@ -17,5 +20,13 @@ public class Accion {
         this.tipo = tipo;
         this.adjetivos = adjetivos; // Decimos que una acción tiene adjetivos que especifican su contexto
                                     // por ejemplo, para INICIO_PARTIDA serán los nombres de los jugadores
+    }
+
+    public String getAdjetivo(int indice) {
+        return adjetivos.get(indice);
+    }
+
+    public Tipo getTipo() {
+        return tipo;
     }
 }

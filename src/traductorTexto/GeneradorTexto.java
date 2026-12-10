@@ -1,45 +1,82 @@
 package traductorTexto;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.*;
 import java.util.stream.Collectors;
 import plantillas.*;
 
 public class GeneradorTexto {
     /* Referencias:
-       - https://www.w3schools.com/java/java_enums.asp
        - https://codingtechroom.com/question/how-to-use-enums-as-method-parameters-in-java-a-complete-guide
        - https://codingtechroom.com/question/how-to-create-and-access-static-dictionary-in-java
        - https://stackoverflow.com/questions/27380608/import-java-files-from-another-folders
     */
     private ArrayList<String> texto_generado; // Guardamos cada sentencia como un elemento en un Array
-    private static final HashMap<Sentencia, Plantilla> plantillas; // Decide qué plantilla utilizar según la sentencia
-
-    public enum Sentencia {
-        INICIO_PARTIDA
-    }
+    private static final HashMap<Accion.Tipo, Plantilla> plantillas; // Decide qué plantilla utilizar según la sentencia
 
     static {
         plantillas = new HashMap<>();
-        plantillas.put(Sentencia.INICIO_PARTIDA, new PlantillaInicioPartida());
+        plantillas.put(Accion.Tipo.INICIO_PARTIDA, new PlantillaInicioPartida());
     }
 
     public GeneradorTexto() {
         texto_generado = new ArrayList<>();
     }
 
-    public void ensamblar(Sentencia sentencia, ArrayList<String> parametros) {
-        /* Utilizamos "ensamblar" como una metáfora de código máquina,
-           una instrucción en ensamblador tiene un opcode (hacer qué), y normalmente, dos operandos (sobre qué)
-           en el lenguaje natural, el opcode es un verbo, que en este caso, es el tipo de sentencia. Y los operandos
-           son sobre qué entidades se aplican, por ejemplo, INICIO_PARTIDA toma como operandos los nombres de los dos jugadores.
-           SACAR_CARTA toma como operandos los nombres de las cartas. Y esta clase se encarga de escribir la frase con el número y artículo adecuado,
-           como especifican los requisitos.
+    private boolean fusion_en_cola(ArrayDeque<Accion> acciones, ArrayList<Accion.Tipo> fusion) {
+        Iterator<Accion.Tipo> fusion_it = fusion.iterator();
+        for (Iterator<Accion> acciones_it = acciones.iterator(); acciones_it.hasNext();) {
+            if (acciones_it.next().getTipo() != fusion_it.next()) {
+                // No es esta fusión
+                return false;
+            }
+        }
+        return true;
+    }
 
-           Para generar una sentencia coherente, igual que en lenguaje máquina, utilizaremos unas plantillas, que formatearán el texto correcto.
-        */
-           Plantilla p = plantillas.get(sentencia);
-           texto_generado.add(p.formatear(parametros));
+    private ArrayList<Accion> get_fusion(ArrayDeque<Accion> acciones, ArrayList<ArrayList<Accion.Tipo>> lista_fusiones) {
+        // Retornar el objeto Accion, aunque la lista de fusiones solo contenga el tipo
+        ArrayList<Accion> acciones_a_fusionar = new ArrayList<>();
+
+        for (ArrayList<Accion.Tipo> fusion : lista_fusiones) {
+            if (fusion_en_cola(acciones, fusion)) {
+                // Hemos encontrado la fusión a utilizar, añadir las acciones
+                // que la componen a acciones_a_fusionar
+                Iterator<Accion> acciones_it = acciones.iterator();
+
+                for (int indice = 0; indice < fusion.size(); indice++) {
+                    acciones_a_fusionar.add(acciones_it.next());
+                }
+
+                return acciones_a_fusionar;
+            }
+        }
+
+        return null;
+    }
+
+    public void generar_texto(ArrayDeque<Accion> acciones) {
+           /* Referencias:
+              - https://www.w3schools.com/java/java_arraydeque.asp
+              - https://www.geeksforgeeks.org/java/arraydeque-in-java/
+           */
+           while (!acciones.isEmpty()) {
+                Accion a_procesar = acciones.remove();
+
+                Plantilla p = plantillas.get(a_procesar.getTipo());
+
+                // La lógica para comprobar si hay que hacer fusión usa una búsqueda lineal,
+                // por lo tanto, la lista debe estar ordenada de mayor a menor longitud. Al definirse
+                // estáticamente, esto es más cómodo que tener que ordenar la lista
+                ArrayList<ArrayList<Accion.Tipo>> lista_fusiones = p.getListaFusiones();
+                ArrayList<Accion> acciones_a_fusionar = get_fusion(acciones, lista_fusiones);
+
+                if (acciones_a_fusionar != null) {
+                    // Hay que fusionar, pasar una lista con todas las acciones
+                    texto_generado.add(p.formatear(acciones_a_fusionar));
+                } else {
+                    texto_generado.add(p.formatear(a_procesar));
+                }
+           }
     }
 
     public String get_texto() {

@@ -2,10 +2,19 @@ package plantillas;
 
 import java.util.ArrayList;
 import traductorTexto.Plantilla;
+import traductorTexto.Accion;
 
 public class PlantillaInicioPartida extends Plantilla {
+    static {
+        lista_fusiones = new ArrayList<>();
+        lista_fusiones.add(new ArrayList<>());
+        lista_fusiones.get(0).add(Accion.Tipo.COIN_CHOICE);
+        lista_fusiones.get(0).add(Accion.Tipo.COIN_WINNER);
+        lista_fusiones.get(0).add(Accion.Tipo.TURN_ORDER);
+    }
+
     @Override
-    public String formatear(ArrayList<String> parametros) {
+    public String formatear(ArrayList<Accion> acciones_a_fusionar) {
         /* Referencias:
            - https://www.baeldung.com/java-multiline-string
            - https://www.w3schools.com/java/ref_string_format.asp
@@ -16,6 +25,9 @@ public class PlantillaInicioPartida extends Plantilla {
         */
         String frase = "The battle begins, ladies and gentlemen, on one side of the table, "
          + "we have, %s, on the other one, %s. May the best win!";
-        return String.format(frase, parametros.get(0), parametros.get(1));
+
+        Accion accion_inicio_partida = acciones_a_fusionar.get(0);
+        return String.format(frase, accion_inicio_partida.getAdjetivo(0),
+         accion_inicio_partida.getAdjetivo(1));
     }
 }
