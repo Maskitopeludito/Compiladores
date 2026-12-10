@@ -1,3 +1,8 @@
 DrCompiler_Log_*.txt
 *.interp
 *.tokens
+
+src/traductorTexto/PokemonLogBaseListener.java
+src/traductorTexto/PokemonLogLexer.java
+src/traductorTexto/PokemonLogListener.java
+src/traductorTexto/PokemonLogParser.java
