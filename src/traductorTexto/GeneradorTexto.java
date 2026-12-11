@@ -63,7 +63,10 @@ public class GeneradorTexto {
                 Accion a_procesar = acciones.remove();
 
                 Plantilla p = plantillas.get(a_procesar.getTipo());
-                if (p == null) {continue;}
+                if (p == null) {
+                    System.out.println("Ignorando acción no reconocida: " + a_procesar.getTipo());
+                    continue;
+                }
 
                 // La lógica para comprobar si hay que hacer fusión usa una búsqueda lineal,
                 // por lo tanto, la lista debe estar ordenada de mayor a menor longitud. Al definirse
@@ -74,6 +77,11 @@ public class GeneradorTexto {
                 if (acciones_a_fusionar != null) {
                     // Hay que fusionar, pasar una lista con todas las acciones
                     texto_generado.add(p.formatear(acciones_a_fusionar));
+
+                    // Eliminar las acciones ya fusionadas de la cola
+                    for (Accion accion : acciones_a_fusionar) {
+                        acciones.remove();
+                    }
                 } else {
                     texto_generado.add(p.formatear(a_procesar));
                 }
