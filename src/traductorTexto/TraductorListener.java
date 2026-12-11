@@ -34,13 +34,16 @@ public class TraductorListener extends PokemonLogBaseListener implements Pokemon
 
     @Override
     public void enterSetupBlock(PokemonLogParser.SetupBlockContext ctx) {
-        // Referencia: https://www.geeksforgeeks.org/java/initialize-an-arraylist-in-java/
-        int INDICE_DRAW_CARD_1 = 4; // Nombre de jugador 1
-        int INDICE_DRAW_CARD_2 = 6; // Nombre de jugador 2
+        /* Referencias:
+         * - https://www.geeksforgeeks.org/java/initialize-an-arraylist-in-java/
+         * - https://www.baeldung.com/java-antlr (5.3)
+         */
+        int INDICE_DRAW_CARD_1 = 3; // Nombre de jugador 1
+        int INDICE_DRAW_CARD_2 = 5; // Nombre de jugador 2
 
         // El nombre del jugador es la primera palabra de la regla openingHand
-        String nombre_jugador_1 = ctx.getChild(INDICE_DRAW_CARD_1).getChild(0).getChild(0).getText();
-        String nombre_jugador_2 = ctx.getChild(INDICE_DRAW_CARD_2).getChild(0).getChild(0).getText();
+        String nombre_jugador_1 = ctx.setupLine(INDICE_DRAW_CARD_1).openingHand().P().getText();
+        String nombre_jugador_2 = ctx.setupLine(INDICE_DRAW_CARD_2).openingHand().P().getText();
 
         crear_accion(Accion.Tipo.INICIO_PARTIDA,
          new ArrayList<>(Arrays.asList(nombre_jugador_1, nombre_jugador_2)));

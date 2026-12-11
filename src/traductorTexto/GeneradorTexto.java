@@ -75,8 +75,18 @@ public class GeneradorTexto {
                 ArrayList<Accion> acciones_a_fusionar = get_fusion(acciones, lista_fusiones);
 
                 if (acciones_a_fusionar != null) {
-                    // Hay que fusionar, pasar una lista con todas las acciones
-                    texto_generado.add(p.formatear(acciones_a_fusionar));
+                    /* Hay que fusionar, pasar una lista con todas las acciones
+                     * Referencias:
+                     * - https://www.geeksforgeeks.org/dsa/insert-element-at-the-beginning-of-an-array/
+                     * - https://www.geeksforgeeks.org/java/arraylist-in-java/
+                     * - https://www.programiz.com/java-programming/library/arraylist/clone
+                     */
+
+                    // La lista de fusiones debe incluir a la propia acción
+                    ArrayList<Accion> lista_acciones = (ArrayList<Accion>)acciones_a_fusionar.clone();
+                    lista_acciones.add(0, a_procesar);
+
+                    texto_generado.add(p.formatear(lista_acciones));
 
                     // Eliminar las acciones ya fusionadas de la cola
                     for (Accion accion : acciones_a_fusionar) {
