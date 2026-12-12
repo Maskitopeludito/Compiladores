@@ -80,10 +80,12 @@ public class GeneradorTexto {
                      * - https://www.geeksforgeeks.org/dsa/insert-element-at-the-beginning-of-an-array/
                      * - https://www.geeksforgeeks.org/java/arraylist-in-java/
                      * - https://www.programiz.com/java-programming/library/arraylist/clone
+                     * - https://www.geeksforgeeks.org/java/copy-elements-of-one-arraylist-to-another-arraylist-in-java/
+                     *   - El método 2 evita una advertencia de "unchecked cast" que ocurre al usar clone()
                      */
 
                     // La lista de fusiones debe incluir a la propia acción
-                    ArrayList<Accion> lista_acciones = (ArrayList<Accion>)acciones_a_fusionar.clone();
+                    ArrayList<Accion> lista_acciones = new ArrayList<>(acciones_a_fusionar);
                     lista_acciones.add(0, a_procesar);
 
                     texto_generado.add(p.formatear(lista_acciones));
