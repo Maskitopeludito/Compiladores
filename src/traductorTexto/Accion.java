@@ -20,6 +20,7 @@ public class Accion {
         this.tipo = tipo;
         this.adjetivos = adjetivos; // Decimos que una acción tiene adjetivos que especifican su contexto
                                     // por ejemplo, para INICIO_PARTIDA serán los nombres de los jugadores
+        System.out.println(adjetivos); // Temporal, para depurar, util para escribir el código de las plantillas
     }
 
     public String getAdjetivo(int indice) {

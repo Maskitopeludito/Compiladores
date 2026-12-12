@@ -51,7 +51,7 @@ public class TraductorListener extends PokemonLogBaseListener implements Pokemon
 
     @Override
     public void enterCoinChoice(PokemonLogParser.CoinChoiceContext ctx) {
-        String nombre_jugador = ctx.getChild(0).getText();
+        String nombre_jugador = ctx.P().getText();
         String cara_moneda = ctx.getChild(2).getText();
         crear_accion(Accion.Tipo.COIN_CHOICE,
          new ArrayList<>(Arrays.asList(nombre_jugador, cara_moneda)));
@@ -59,7 +59,7 @@ public class TraductorListener extends PokemonLogBaseListener implements Pokemon
 
     @Override
     public void enterCoinWinner(PokemonLogParser.CoinWinnerContext ctx) {
-        String nombre_jugador = ctx.getChild(0).getText();
+        String nombre_jugador = ctx.P().getText();
         crear_accion(Accion.Tipo.COIN_WINNER,
             new ArrayList<>(Arrays.asList(nombre_jugador)));
     }
