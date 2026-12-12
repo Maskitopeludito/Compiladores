@@ -18,7 +18,7 @@ public class TraductorTexto {
              - No se puede utilizar una clase del paquete por defecto en otro paquete, en este caso, la clase Plantillas
         */
         try {
-            CharStream log_stream = CharStreams.fromFileName("DrCompiler_Log_1.txt");
+            CharStream log_stream = CharStreams.fromFileName(args[0]);
             PokemonLogLexer lexer = new PokemonLogLexer(log_stream);
             CommonTokenStream token_stream = new CommonTokenStream(lexer);
             PokemonLogParser parser = new PokemonLogParser(token_stream);
