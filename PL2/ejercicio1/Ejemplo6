@@ -1,0 +1,34 @@
+#include <stdio.h>
+
+int main(void) {
+    printf("Resultado: %d\n", 42);
+    return 0;
+}
+
+//RISCV
+
+.data
+mensaje: .string "Resultado: "
+
+.text
+    call main
+    li a7, 10
+    ecall
+
+main:
+    # Mostrar la cadena
+    la a0, mensaje
+    li a7, 4
+    ecall
+
+    # Mostrar el numero
+    li a0, 42
+    li a7, 1
+    ecall
+
+    # Salto de linea
+    li a0, 10
+    li a7, 11
+    ecall
+
+    ret

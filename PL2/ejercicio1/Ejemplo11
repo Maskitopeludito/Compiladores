@@ -1,0 +1,60 @@
+int sumar(int primero, int segundo, int tercero) {
+    return primero + segundo + tercero;
+}
+
+void main(void) {
+    int resultado;
+
+    resultado = sumar(10, 20, 30);
+
+    output(resultado);
+}
+
+//RISCV
+
+.text
+    call main
+    li a7, 10
+    ecall
+
+sumar:
+    # Sumar primero y segundo
+    add t0, a0, a1
+
+    # Sumar el tercer argumento
+    add a0, t0, a2
+
+    # Devolver el resultado
+    ret
+
+main:
+    # Reservar espacio en la pila
+    addi sp, sp, -16
+
+    # Guardar direccion de retorno
+    sw ra, 12(sp)
+
+    # Preparar los argumentos
+    li a0, 10
+    li a1, 20
+    li a2, 30
+
+    # Llamar a sumar
+    call sumar
+
+    # El resultado esta en a0
+    li a7, 1
+    ecall
+
+    # Salto de linea
+    li a0, 10
+    li a7, 11
+    ecall
+
+    # Recuperar direccion de retorno
+    lw ra, 12(sp)
+
+    # Liberar pila
+    addi sp, sp, 16
+
+    ret

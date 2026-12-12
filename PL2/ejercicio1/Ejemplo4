@@ -1,0 +1,64 @@
+void main(void){
+int numeroUno;
+int numeroDos;
+int numeroTres;
+int numeroCuatro;
+int numeroCinco;
+int numeroSeis;
+int resultado;
+
+numeroCinco = 17;
+numeroUno = 1;
+numeroCuatro = 4;
+numeroDos = 2;
+numeroSeis = 6;
+
+resultado=(numeroCinco + numeroUno) / (numeroCuatro * numeroDos) % numeroSeis;
+output(resultado);
+}
+
+//RISC V
+
+.text
+    call main
+    li a7, 10
+    ecall
+
+main:
+    # numeroCinco = 17
+    li t0, 17       
+
+    # numeroUno = 1
+    li t1, 1
+
+    # numeroCinco + numeroUno
+    add t2, t0, t1
+
+    # numeroCuatro = 4
+    li t3, 4
+
+    # numeroDos = 2
+    li t4, 2
+
+    # numeroCuatro * numeroDos
+    mul t5, t3, t4
+
+    # (numeroCinco + numeroUno) / (numeroCuatro * numeroDos)
+    div t6, t2, t5
+
+    # numeroSeis = 6
+    li t0, 6
+
+    # Resultado final: division % numeroSeis
+    rem a0, t6, t0
+
+    # Mostrar resultado
+    li a7, 1
+    ecall
+
+    # Salto de línea
+    li a0, 10
+    li a7, 11
+    ecall
+
+    ret

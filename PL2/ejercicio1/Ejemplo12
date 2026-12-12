@@ -1,0 +1,88 @@
+int factorial(int n) {
+    if (n <= 1) {
+        return 1;
+    } else {
+        return n * factorial(n - 1);
+    }
+}
+
+void main(void) {
+    int resultado;
+
+    resultado = factorial(5);
+
+    output(resultado);
+}
+
+//RISCV
+.text
+    call main
+    li a7, 10
+    ecall
+
+factorial:
+    # Reservar espacio en la pila
+    addi sp, sp, -16
+
+    # Guardar direccion de retorno
+    sw ra, 12(sp)
+
+    # Guardar el valor original de n
+    sw a0, 8(sp)
+
+    # Comprobar si n <= 1
+    li t0, 1
+    bge t0, a0, CASO_BASE
+
+    # Calcular factorial(n - 1)
+    addi a0, a0, -1
+    call factorial
+
+    # Recuperar n original
+    lw t0, 8(sp)
+
+    # Multiplicar n * factorial(n - 1)
+    mul a0, t0, a0
+
+    j FIN_FACTORIAL
+
+CASO_BASE:
+    # Si n <= 1, devolver 1
+    li a0, 1
+
+FIN_FACTORIAL:
+    # Recuperar direccion de retorno
+    lw ra, 12(sp)
+
+    # Liberar espacio de la pila
+    addi sp, sp, 16
+
+    ret
+
+main:
+    # Reservar espacio en la pila
+    addi sp, sp, -16
+
+    # Guardar direccion de retorno
+    sw ra, 12(sp)
+
+    # Calcular factorial(5)
+    li a0, 5
+    call factorial
+
+    # Mostrar resultado
+    li a7, 1
+    ecall
+
+    # Salto de linea
+    li a0, 10
+    li a7, 11
+    ecall
+
+    # Recuperar direccion de retorno
+    lw ra, 12(sp)
+
+    # Liberar pila
+    addi sp, sp, 16
+
+    ret

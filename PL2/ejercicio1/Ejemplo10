@@ -1,0 +1,45 @@
+void mostrar(void) {
+    output(123);
+}
+
+void main(void) {
+    mostrar();
+}
+
+//RISCV
+
+.text
+    call main
+    li a7, 10
+    ecall
+
+main:
+    # Reservar espacio en la pila
+    addi sp, sp, -16
+
+    # Guardar direccion de retorno
+    sw ra, 12(sp)
+
+    # Llamar a mostrar
+    call mostrar
+
+    # Recuperar direccion de retorno
+    lw ra, 12(sp)
+
+    # Liberar espacio de la pila
+    addi sp, sp, 16
+
+    ret
+
+mostrar:
+    # Mostrar 123
+    li a0, 123
+    li a7, 1
+    ecall
+
+    # Salto de linea
+    li a0, 10
+    li a7, 11
+    ecall
+
+    ret

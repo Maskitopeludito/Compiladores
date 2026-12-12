@@ -1,0 +1,61 @@
+void main(void) {
+    int a;
+    int b;
+
+    a = 5;
+    b = -2;
+
+    if (a > 0) {
+        if (b > 0) {
+            output(1);
+        } else {
+            output(2);
+        }
+    } else {
+        output(3);
+    }
+}  
+
+//RISCV
+
+.text
+    call main
+    li a7, 10
+    ecall
+
+main:
+    # Valores de las variables
+    li t0, 5
+    li t1, -2
+
+    # Comprobar si a <= 0
+    bge zero, t0, ELSE_EXTERNO
+
+    # Si a > 0, comprobar si b <= 0
+    bge zero, t1, ELSE_INTERNO
+
+    # Rama: a > 0 y b > 0
+    li a0, 1
+    li a7, 1
+    ecall
+    j FIN
+
+ELSE_INTERNO:
+    # Rama: a > 0 y b <= 0
+    li a0, 2
+    li a7, 1
+    ecall
+    j FIN
+
+ELSE_EXTERNO:
+    # Rama: a <= 0
+    li a0, 3
+    li a7, 1
+    ecall
+
+FIN:
+    li a0, 10
+    li a7, 11
+    ecall
+
+    ret
