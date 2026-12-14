@@ -10,7 +10,8 @@ public class Accion {
         INICIO_PARTIDA,
         COIN_CHOICE,
         COIN_WINNER,
-        TURN_ORDER
+        TURN_ORDER,
+        OPENING_HAND
     }
 
     private Tipo tipo;
@@ -25,6 +26,10 @@ public class Accion {
 
     public String getAdjetivo(int indice) {
         return adjetivos.get(indice);
+    }
+
+    public ArrayList<String> getAdjetivos() {
+        return adjetivos;
     }
 
     public Tipo getTipo() {

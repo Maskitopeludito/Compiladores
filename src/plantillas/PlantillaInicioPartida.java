@@ -1,16 +1,19 @@
 package plantillas;
 
-import java.util.ArrayList;
+import java.util.*;
 import traductorTexto.Plantilla;
 import traductorTexto.Accion;
 
 public class PlantillaInicioPartida extends Plantilla {
     public PlantillaInicioPartida() {
         lista_fusiones = new ArrayList<>();
-        lista_fusiones.add(new ArrayList<>());
-        lista_fusiones.get(0).add(Accion.Tipo.COIN_CHOICE);
-        lista_fusiones.get(0).add(Accion.Tipo.COIN_WINNER);
-        lista_fusiones.get(0).add(Accion.Tipo.TURN_ORDER);
+        lista_fusiones.add(new ArrayList<>(Arrays.asList(
+            Accion.Tipo.COIN_CHOICE,
+            Accion.Tipo.COIN_WINNER,
+            Accion.Tipo.TURN_ORDER,
+            Accion.Tipo.OPENING_HAND,
+            Accion.Tipo.OPENING_HAND
+        )));
     }
 
     @Override
@@ -53,6 +56,21 @@ public class PlantillaInicioPartida extends Plantilla {
             frase_fmt += "did not expect that";
             frase_fmt += String.format(". The rival does not waste this opportunity, he will go %s.",
                          orden_turno.getAdjetivo(0));
+        }
+
+        // https://www.geeksforgeeks.org/java/arraylist-sublist-method-in-java-with-examples/
+        List<Accion> lista_sacar_cartas = acciones_a_fusionar.subList(4, acciones_a_fusionar.size());
+
+        // Ambas tienen el mismo número de cartas, así que cogemos la primera, el adjetivo uno es el número de cartas
+        frase_fmt += String.format(" And now they both draw %s cards", lista_sacar_cartas.get(0).getAdjetivo(1));
+        for (Accion sacar_cartas : lista_sacar_cartas) {
+            // En las dos acciones de sacar cartas, comprobar si tenemos la lista de cartas
+            ArrayList<String> adjetivos = sacar_cartas.getAdjetivos();
+            List<String> lista_cartas = adjetivos.subList(2, adjetivos.size());
+            if (!lista_cartas.isEmpty()) {
+                frase_fmt += String.format(". Hmm, it seems we can take a peek at %s cards, he draws %s",
+                    adjetivos.get(0), String.join(", ", lista_cartas));
+            }
         }
 
         return frase_fmt;
